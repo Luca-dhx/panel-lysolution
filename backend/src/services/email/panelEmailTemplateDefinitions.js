@@ -213,6 +213,14 @@ export const TEMPLATE_OWNERSHIP = Object.freeze({
     callers: ['PROJECT/utils/domainEventActionRegistry.js#notify-admins-training-submission'],
   },
 
+  APPOINTMENT_CANCELLED_ADMIN: {
+    scopes: [J],
+    category: TEMPLATE_CATEGORIES.LIFECYCLE,
+    provisionForProjects: true,
+    reason: 'Le projet previent ses propres administrateurs qu une cliente a annule son rendez-vous (ou sa session de formation) depuis son espace client.',
+    callers: ['PROJECT/utils/domainEventActionRegistry.js#notify-admins-appointment-cancelled-by-customer'],
+  },
+
   FORMATION_SLOT_ASSIGNED_ADMIN: {
     scopes: [J],
     category: TEMPLATE_CATEGORIES.LIFECYCLE,

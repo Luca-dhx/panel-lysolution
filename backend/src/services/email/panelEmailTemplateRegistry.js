@@ -736,6 +736,61 @@ ${button('Corriger le dossier', '{{managerSubmissionUrl}}')}`,
     },
   },
 
+  APPOINTMENT_CANCELLED_ADMIN: {
+    templateId: 'APPOINTMENT_CANCELLED_ADMIN',
+    defaultName: 'Rendez-vous — annulation par la cliente (institut)',
+    defaultDescription: 'Previent les administrateurs qu une cliente a annule son rendez-vous ou sa session depuis son espace client.',
+    defaultSubject: 'Annulation : {{clientName}} — {{serviceName}}',
+    retentionClass: RETENTION_CLASS.OPERATIONAL,
+    variables: [
+      { key: 'clientName', label: 'Cliente', description: 'Nom de la cliente qui a annule.', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'clientEmail', label: 'E-mail cliente', description: 'Adresse de la cliente (repondre a l e-mail lui ecrit).', type: VARIABLE_TYPE.EMAIL, required: false },
+      { key: 'clientPhone', label: 'Telephone cliente', description: 'Telephone de la cliente.', type: VARIABLE_TYPE.TEXT, required: false },
+      { key: 'appointmentKind', label: 'Type', description: 'Rendez-vous ou session de formation.', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'serviceName', label: 'Prestation', description: 'Prestation ou formation annulee.', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'introText', label: 'Introduction', description: 'Phrase d annonce composee par le projet.', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'appointmentStart', label: 'Debut', description: 'Date et heure prevues.', type: VARIABLE_TYPE.DATETIME, required: true },
+      { key: 'appointmentEnd', label: 'Fin', description: 'Fin prevue.', type: VARIABLE_TYPE.DATETIME, required: false },
+      { key: 'cancelledAt', label: 'Annule le', description: 'Moment de l annulation.', type: VARIABLE_TYPE.DATETIME, required: true },
+      { key: 'timingLabel', label: 'Delai', description: 'Annulation dans les delais ou tardive.', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'refundLabel', label: 'Remboursement', description: 'Montant rembourse sur le montant paye.', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'managerCalendarUrl', label: 'Planning', description: 'Lien vers le planning du Manager.', type: VARIABLE_TYPE.URL, required: true },
+    ],
+    sampleVariables: {
+      clientName: 'Marie Martin',
+      clientEmail: 'marie.martin@example.fr',
+      clientPhone: '06 12 34 56 78',
+      appointmentKind: 'Rendez-vous',
+      serviceName: 'Rehaussement de cils',
+      introText: 'Marie Martin a annulé son rendez-vous « Rehaussement de cils » depuis son espace client. Le créneau est de nouveau libre sur le site.',
+      appointmentStart: '2026-12-12T09:00:00.000Z',
+      appointmentEnd: '2026-12-12T10:00:00.000Z',
+      cancelledAt: '2026-12-08T17:30:00.000Z',
+      timingLabel: 'Dans les délais',
+      refundLabel: '20,00 € remboursés sur 20,00 € payés (100 %)',
+      managerCalendarUrl: 'https://manager.exemple.fr/commerce/calendrier',
+    },
+    get defaultHtml() {
+      return layout({
+        preheader: '{{clientName}} a annulé : {{serviceName}}.',
+        heading: 'Une cliente a annulé',
+        bodyHtml: `            <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:${BRAND};">{{introText}}</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${BORDER};">
+${row('{{appointmentKind}}', '{{serviceName}}')}
+${row('Date prévue', '{{appointmentStart}}')}
+${row('Cliente', '{{clientName}}')}
+${row('Téléphone', '{{clientPhone}}')}
+${row('E-mail', '{{clientEmail}}')}
+${row('Annulé le', '{{cancelledAt}}')}
+${row('Délai', '{{timingLabel}}')}
+${row('Remboursement', '{{refundLabel}}')}
+            </table>
+            <p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:${MUTED};">Répondez à cet e-mail pour écrire directement à la cliente.</p>
+${button('Voir le planning', '{{managerCalendarUrl}}')}`,
+      });
+    },
+  },
+
   FORMATION_SLOT_ASSIGNED_ADMIN: {
     templateId: 'FORMATION_SLOT_ASSIGNED_ADMIN',
     defaultName: 'Formation - creneau partage attribue (institut)',
