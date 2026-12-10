@@ -342,6 +342,99 @@ ${button('Ouvrir dans le Manager', '{{manager.contactSubmissionUrl}}')}`,
   },
 
   // ───────────────────────────────────────────────────────────────────────────
+  /**
+   * UN APPEL RÉSERVÉ DEPUIS LE SITE — tout ce que l'administrateur veut savoir
+   * avant de décrocher : qui, quand, par quel canal, d'où venait le visiteur,
+   * ce qu'il a écrit, et les liens pour agir. Les lignes facultatives sont
+   * dans des blocs `{{#if}}` : une information absente ne laisse pas de case
+   * vide. Reply-To = le visiteur (réglé par l'action côté projet).
+   */
+  CALENDLY_BOOKING_ADMIN_NOTIFICATION: {
+    templateId: 'CALENDLY_BOOKING_ADMIN_NOTIFICATION',
+    defaultName: 'Appel réservé — notification aux administrateurs',
+    defaultDescription:
+      "Prévient les administrateurs qu'un visiteur a réservé un appel depuis le site (Calendly) : horaire, visio, coordonnées, message, provenance et liens d'action.",
+    defaultSubject: 'Nouvel appel réservé — {{invitee.name}}, {{booking.startAt}}',
+    retentionClass: RETENTION_CLASS.OPERATIONAL,
+    variables: [
+      { key: 'company.name', label: "Nom de l'entreprise", description: 'Raison sociale du site sur lequel l’appel a été réservé.', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'booking.eventName', label: 'Événement', description: 'Nom de l’événement Calendly réservé (ex. « Appel découverte »).', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'booking.startAt', label: 'Début', description: 'Date et heure de début de l’appel.', type: VARIABLE_TYPE.DATETIME, required: true },
+      { key: 'booking.endAt', label: 'Fin', description: 'Date et heure de fin de l’appel.', type: VARIABLE_TYPE.DATETIME, required: true },
+      { key: 'booking.durationLabel', label: 'Durée', description: 'Durée lisible (ex. « 15 min »).', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'booking.leadTimeLabel', label: 'Échéance', description: 'Dans combien de temps l’appel a lieu, en toutes lettres (ex. « dans 2 jours, vendredi »).', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'booking.locationLabel', label: 'Lieu', description: 'Canal de l’appel (Google Meet, téléphone…).', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'booking.joinUrl', label: 'Lien de visio', description: 'Lien pour rejoindre la visio, quand Calendly en a créé un.', type: VARIABLE_TYPE.URL, required: false },
+      { key: 'booking.bookedAt', label: 'Réservé le', description: 'Moment de la réservation.', type: VARIABLE_TYPE.DATETIME, required: true },
+      { key: 'booking.originLabel', label: 'Provenance', description: 'D’où venait le visiteur : source, page, bouton cliqué.', type: VARIABLE_TYPE.TEXT, required: false },
+      { key: 'invitee.name', label: 'Nom du visiteur', description: 'Nom saisi à la réservation.', type: VARIABLE_TYPE.TEXT, required: true },
+      { key: 'invitee.email', label: 'E-mail du visiteur', description: 'Adresse saisie à la réservation (répondre à l’e-mail lui écrit).', type: VARIABLE_TYPE.EMAIL, required: true },
+      { key: 'invitee.phone', label: 'Téléphone du visiteur', description: 'Numéro saisi pour les rappels SMS, quand il y en a un.', type: VARIABLE_TYPE.PHONE, required: false },
+      { key: 'invitee.timezone', label: 'Fuseau du visiteur', description: 'Fuseau horaire du visiteur, s’il diffère du vôtre.', type: VARIABLE_TYPE.TEXT, required: false },
+      { key: 'invitee.note', label: 'Message', description: 'Ce que le visiteur a écrit en réservant. Rendu en texte : les retours à la ligne sont préservés.', type: VARIABLE_TYPE.TEXT, required: false },
+      { key: 'booking.rescheduleUrl', label: 'Lien de report', description: 'Lien Calendly pour déplacer l’appel.', type: VARIABLE_TYPE.URL, required: false },
+      { key: 'booking.cancelUrl', label: 'Lien d’annulation', description: 'Lien Calendly pour annuler l’appel.', type: VARIABLE_TYPE.URL, required: false },
+      { key: 'manager.appointmentsUrl', label: 'Lien Manager', description: 'Lien vers les rendez-vous dans le Manager.', type: VARIABLE_TYPE.URL, required: true },
+    ],
+    sampleVariables: {
+      'company.name': 'Entreprise Démonstration',
+      'booking.eventName': 'Appel découverte',
+      'booking.startAt': '2026-12-12T13:30:00.000Z',
+      'booking.endAt': '2026-12-12T13:45:00.000Z',
+      'booking.durationLabel': '15 min',
+      'booking.leadTimeLabel': 'dans 2 jours (samedi)',
+      'booking.locationLabel': 'Google Meet',
+      'booking.joinUrl': 'https://meet.google.com/abc-defg-hij',
+      'booking.bookedAt': '2026-12-10T09:12:00.000Z',
+      'booking.originLabel': 'Instagram · page d’accueil · bouton « Réserver un appel »',
+      'invitee.name': 'Camille Roux (exemple)',
+      'invitee.email': 'camille.roux@exemple.fr',
+      'invitee.phone': '+33 6 12 34 56 78',
+      'invitee.timezone': 'Europe/Paris',
+      'invitee.note': 'Bonjour,\n\nJe cherche un site pour ma boutique de bougies, avec réservation d’ateliers.\n\nCamille',
+      'booking.rescheduleUrl': 'https://calendly.com/reschedulings/demo-1234',
+      'booking.cancelUrl': 'https://calendly.com/cancellations/demo-1234',
+      'manager.appointmentsUrl': 'https://manager.exemple.fr/rendez-vous',
+    },
+    get defaultHtml() {
+      return layout({
+        preheader: '{{invitee.name}} a réservé « {{booking.eventName}} » le {{booking.startAt}}.',
+        heading: 'Nouvel appel réservé',
+        bodyHtml: `            <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:${BRAND};">
+              <strong>{{invitee.name}}</strong> vient de réserver « {{booking.eventName}} » sur le site de {{company.name}} — {{booking.leadTimeLabel}}.
+            </p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${BORDER};">
+${row('Début', '{{booking.startAt}}')}
+${row('Fin', '{{booking.endAt}}')}
+${row('Durée', '{{booking.durationLabel}}')}
+${row('Canal', '{{booking.locationLabel}}')}
+{{#if booking.joinUrl}}${row('Lien de visio', '<a href="{{booking.joinUrl}}" style="color:${BRAND};">{{booking.joinUrl}}</a>')}
+{{/if}}            </table>
+            <p style="margin:20px 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:${MUTED};">Le visiteur</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${BORDER};">
+${row('Nom', '{{invitee.name}}')}
+${row('E-mail', '<a href="mailto:{{invitee.email}}" style="color:${BRAND};">{{invitee.email}}</a>')}
+{{#if invitee.phone}}${row('Téléphone', '<a href="tel:{{invitee.phone}}" style="color:${BRAND};">{{invitee.phone}}</a>')}
+{{/if}}{{#if invitee.timezone}}${row('Fuseau du visiteur', '{{invitee.timezone}}')}
+{{/if}}{{#if booking.originLabel}}${row('Provenance', '{{booking.originLabel}}')}
+{{/if}}${row('Réservé le', '{{booking.bookedAt}}')}
+            </table>
+{{#if invitee.note}}            <p style="margin:20px 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:${MUTED};">Son message</p>
+            <div style="padding:14px 16px;border:1px solid ${BORDER};border-radius:6px;background:#fafafa;font-size:14px;line-height:1.6;color:${BRAND};white-space:pre-wrap;">{{invitee.note}}</div>
+{{/if}}            <p style="margin:20px 0 0;font-size:13px;line-height:1.6;color:${MUTED};">Répondez à cet e-mail pour écrire directement à {{invitee.name}}. Calendly lui a envoyé l'invitation et les rappels.</p>
+${button('Voir les rendez-vous', '{{manager.appointmentsUrl}}')}
+{{#if booking.rescheduleUrl}}            <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED};">
+              Déplacer l'appel : <a href="{{booking.rescheduleUrl}}" style="color:${MUTED};">{{booking.rescheduleUrl}}</a>
+            </p>
+{{/if}}{{#if booking.cancelUrl}}            <p style="margin:4px 0 0;font-size:12px;line-height:1.6;color:${MUTED};">
+              Annuler l'appel : <a href="{{booking.cancelUrl}}" style="color:${MUTED};">{{booking.cancelUrl}}</a>
+            </p>
+{{/if}}`,
+        footerHtml: `            Notification automatique de {{company.name}} — l'horaire fait foi chez Calendly.`,
+      });
+    },
+  },
+
   CUSTOMER_EMAIL_VERIFICATION: {
     templateId: 'CUSTOMER_EMAIL_VERIFICATION',
     defaultName: 'Client - verification e-mail',

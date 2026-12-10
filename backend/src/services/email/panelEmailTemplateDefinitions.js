@@ -133,6 +133,25 @@ export const TEMPLATE_OWNERSHIP = Object.freeze({
     callers: ['PROJECT/utils/domainEventActionRegistry.js#notify-admins-contact-submitted'],
   },
 
+  /**
+   * UN APPEL RÉSERVÉ DEPUIS LE SITE (Calendly).
+   *
+   * Un visiteur vient de prendre rendez-vous par le parcours de réservation du
+   * site. Calendly prévient l'hôte de son côté, mais son e-mail ne dit ni d'où
+   * venait le visiteur, ni ce qu'il a écrit, ni où retrouver le rendez-vous
+   * dans le Manager. Celui-ci détaille tout : c'est la communication du projet
+   * à ses propres administrateurs — le Panel n'en est que le transporteur.
+   */
+  CALENDLY_BOOKING_ADMIN_NOTIFICATION: {
+    scopes: [J],
+    category: TEMPLATE_CATEGORIES.CONTACT,
+    provisionForProjects: true,
+    reason:
+      'Un visiteur réserve un appel sur le site. La communication appartient au projet de bout en bout — '
+      + 'le Panel n’en est que le transporteur.',
+    callers: ['PROJECT/utils/domainEventActionRegistry.js#notify-admins-calendly-booking'],
+  },
+
   CUSTOMER_EMAIL_VERIFICATION: {
     scopes: [J],
     category: TEMPLATE_CATEGORIES.AUTH,

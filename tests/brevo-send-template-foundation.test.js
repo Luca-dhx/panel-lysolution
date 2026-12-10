@@ -171,6 +171,9 @@ section('1 · Les codes de modèle sont canoniques et code-first');
     // Les commissions d'un mois terminé, payables : portée PROJET, provisionnée —
     // c'est l'administrateur du projet qui la lit, et qui paie.
     'COMMISSION_PAYMENT_DUE_ADMIN',
+    // Un appel réservé depuis le site (Calendly), détaillé aux administrateurs
+    // du projet : portée PROJET, provisionnée. Reply-To = le visiteur.
+    'CALENDLY_BOOKING_ADMIN_NOTIFICATION',
   ];
 
   const codes = templates.listTemplateCodes();
